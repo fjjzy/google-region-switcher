@@ -23,11 +23,13 @@ import {
 } from '../src/shared/appeal-templates.js';
 import { resetAccountScopedSteps } from '../src/shared/storage.js';
 import {
+  DEFAULT_TG_GROUP_URL,
   UPDATE_PACKAGE_NAME,
   compareSemver,
   fetchLatestUpdate,
   hasNewerUpdate,
   parseUpdateRegistryPayload,
+  resolveTelegramGroupUrl,
   versionToCode,
 } from '../src/shared/updater.js';
 
@@ -393,4 +395,7 @@ test('npm-app-updater：版本比较、npmmirror 失败自动回退 npmjs 与多
   assert.equal(fetched.hasUpdate, true);
   assert.equal(fetched.latestVersion, '1.5.1');
   assert.equal(calledUrls.length, 2);
+  assert.equal(resolveTelegramGroupUrl({}), DEFAULT_TG_GROUP_URL);
+  assert.equal(resolveTelegramGroupUrl({ extra: { tgUrl: 'https://t.me/custom_group' } }), 'https://t.me/custom_group');
+  assert.equal(resolveTelegramGroupUrl({ extra: { tgUrl: 'javascript:alert(1)' } }), DEFAULT_TG_GROUP_URL);
 });

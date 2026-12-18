@@ -133,7 +133,7 @@ let updateCheckInFlight = false;
 export async function checkForAppUpdate({ force = false } = {}) {
   const currentState = await loadState();
   const prevUpdate = currentState.update || {};
-  const currentVersion = chrome.runtime.getManifest?.().version || '1.5.1';
+  const currentVersion = chrome.runtime.getManifest?.().version || '1.5.2';
 
   if (updateCheckInFlight) return currentState;
   if (

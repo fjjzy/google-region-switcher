@@ -24,6 +24,7 @@ export const ICONS = {
   alertTriangle: `<svg viewBox="0 0 24 24" width="16" height="16" ${BASE_ATTRS}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
   shieldCheck: `<svg viewBox="0 0 24 24" width="16" height="16" ${BASE_ATTRS}><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>`,
   download: `<svg viewBox="0 0 24 24" width="16" height="16" ${BASE_ATTRS}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" width="15" height="15" ${BASE_ATTRS}><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>`,
   arrowUpCircle: `<svg viewBox="0 0 24 24" width="16" height="16" ${BASE_ATTRS}><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4"/><path d="M12 16V8"/></svg>`,
   globe: `<svg viewBox="0 0 24 24" width="16" height="16" ${BASE_ATTRS}><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`,
   x: `<svg viewBox="0 0 24 24" width="18" height="18" ${BASE_ATTRS}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,

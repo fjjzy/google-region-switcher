@@ -25,7 +25,7 @@
         <img src="../../icons/icon-48.png" alt="" width="24" height="24" class="brand-logo" />
         <span class="brand-stack">
           <span class="brand-title">Google 地区切换</span>
-          <span id="appVersionTag" class="version-tag num">v1.5.1</span>
+          <span id="appVersionTag" class="version-tag num">v1.5.2</span>
         </span>
       </button>
 
@@ -348,6 +348,19 @@
         </div>
       </section>
     </main>
+
+    <!-- 6. 底部极简社区与更新链接栏（不占首屏空间，1px 细线收尾） -->
+    <footer class="shell-footer" aria-label="社区与版本">
+      <button id="footerTgBtn" class="text-link footer-tg-btn" type="button" title="加入 Telegram 交流群 @ichikitop">
+        <span class="btn-svg" id="footerTgIcon"></span>
+        <span>TG 交流群 @ichikitop</span>
+      </button>
+      <div class="inline-links">
+        <button id="footerCheckUpdateBtn" class="text-link" type="button">检查更新</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="footerGithubBtn" class="text-link" type="button">GitHub</button>
+      </div>
+    </footer>
   </div>
 
   <!-- 零 CLS 浮层 1：多账号选择 Popover（position: fixed，不挤压主画布） -->
@@ -411,6 +424,7 @@
       <li><strong>安全红线</strong>：绝不自动填写真实银行卡，绝不静默删除历史活动记录，遇到 Google 密码验证或 2FA 自动暂停。</li>
     </ul>
     <div class="info-popover-foot">
+      <button id="infoTgBtn" class="text-link" type="button">TG 交流群 @ichikitop</button>
       <button id="infoCheckUpdateBtn" class="text-link" type="button">检查版本更新</button>
     </div>
   </div>
@@ -554,7 +568,8 @@
         </p>
       </div>
 
-      <div class="modal-footer">
+      <div class="modal-footer modal-footer-between">
+        <button id="updateTgBtn" class="text-link" type="button">加入 TG 群 @ichikitop</button>
         <button id="updateCloseFooterBtn" class="btn btn-secondary" type="button">关闭</button>
       </div>
     </div>

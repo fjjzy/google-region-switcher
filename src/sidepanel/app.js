@@ -19,13 +19,14 @@ import {
   generateAppealReason,
 } from '../shared/appeal-templates.js';
 import { createInitialState, resetAccountScopedSteps } from '../shared/storage.js';
-import { AUTO_CHECK_INTERVAL_MS } from '../shared/updater.js';
+import { AUTO_CHECK_INTERVAL_MS, resolveTelegramGroupUrl } from '../shared/updater.js';
 import { ICONS } from './icons.js';
 
 const $ = (id) => document.getElementById(id);
 const IS_EXTENSION = typeof chrome !== 'undefined' && Boolean(chrome.runtime?.sendMessage);
 const CURRENT_VERSION =
-  IS_EXTENSION && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '1.5.1';
+  IS_EXTENSION && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '1.5.2';
+const GITHUB_REPO_URL = 'https://github.com/fjjzy/google-region-switcher';
 
 const STATUS_META = {
   [STEP_STATUS.IDLE]: { label: '待检测', cls: 'badge-idle' },
@@ -211,6 +212,7 @@ function mountStaticIcons() {
   $('confirmCloseBtn').innerHTML = ICONS.x;
   $('termsPrepCloseBtn').innerHTML = ICONS.x;
   $('updateCloseBtn').innerHTML = ICONS.x;
+  $('footerTgIcon').innerHTML = ICONS.send;
   syncThemeButtonIcon();
 }
 
@@ -996,7 +998,19 @@ async function triggerUpdateCheck(force = false) {
 }
 
 function bindEvents() {
-  // 顶栏工具与版本更新检查
+  // 顶栏工具、社区交流群与版本更新检查
+  const openTgGroup = () => {
+    const tgUrl = resolveTelegramGroupUrl(currentState?.update);
+    sendBg({ type: 'GRS_OPEN_EXTERNAL_URL', url: tgUrl });
+  };
+  $('footerTgBtn').onclick = openTgGroup;
+  $('infoTgBtn').onclick = () => {
+    closeOverlays(false);
+    openTgGroup();
+  };
+  $('updateTgBtn').onclick = openTgGroup;
+  $('footerCheckUpdateBtn').onclick = () => openUpdateDialog($('footerCheckUpdateBtn'), { triggerCheck: true });
+  $('footerGithubBtn').onclick = () => sendBg({ type: 'GRS_OPEN_EXTERNAL_URL', url: GITHUB_REPO_URL });
   $('brandUpdateBtn').onclick = () => openUpdateDialog($('brandUpdateBtn'), { triggerCheck: true });
   $('openUpdateModalBtn').onclick = () => openUpdateDialog($('openUpdateModalBtn'), { triggerCheck: false });
   $('infoCheckUpdateBtn').onclick = () => openUpdateDialog($('infoPopoverBtn'), { triggerCheck: true });

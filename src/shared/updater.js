@@ -7,6 +7,7 @@
 
 export const UPDATE_PACKAGE_NAME = '@fjjzy/google-region-switcher-update';
 export const UPDATE_TAG = 'latest';
+export const DEFAULT_TG_GROUP_URL = 'https://t.me/ichikitop';
 export const UPDATE_REGISTRIES = [
   'https://registry.npmmirror.com',
   'https://registry.npmjs.org',
@@ -69,6 +70,17 @@ function isSafeHttpUrl(raw) {
   } catch {
     return false;
   }
+}
+
+/**
+ * 解析当前生效的 Telegram 交流群链接（支持通过 appUpdate.extra.tgUrl 远程覆盖，默认 https://t.me/ichikitop）
+ */
+export function resolveTelegramGroupUrl(updateState) {
+  const remoteUrl = String(updateState?.extra?.tgUrl || '').trim();
+  if (remoteUrl && isSafeHttpUrl(remoteUrl)) {
+    return remoteUrl;
+  }
+  return DEFAULT_TG_GROUP_URL;
 }
 
 /**

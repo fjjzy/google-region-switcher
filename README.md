@@ -61,6 +61,11 @@ node --test tests/*.test.mjs
 bash scripts/pack.sh
 ```
 
+## 交流与反馈
+
+- Telegram 交流群：[https://t.me/ichikitop](https://t.me/ichikitop)
+- 问题反馈：[GitHub Issues](https://github.com/fjjzy/google-region-switcher/issues)
+
 ## License
 
 [MIT](./LICENSE)

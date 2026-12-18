@@ -1101,7 +1101,28 @@
   padding-top: var(--sp-2);
   border-top: 1px solid var(--line);
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.shell-footer {
+  padding: var(--sp-2) var(--sp-4);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.footer-tg-btn {
+  padding-left: 0;
+}
+
+.modal-footer-between {
+  justify-content: space-between;
+  align-items: center;
 }
 
 /* 更新弹窗内部样式 */
