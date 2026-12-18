@@ -1,0 +1,35 @@
+{
+  "name": "@fjjzy/google-region-switcher-update",
+  "version": "1.5.1",
+  "description": "Update metadata for google-region-switcher (metadata only, no binary).",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "appUpdate": {
+    "schemaVersion": 1,
+    "versionCode": 10501,
+    "minOsVersion": 0,
+    "force": false,
+    "publishedAt": "2026-12-18T07:28:00.000Z",
+    "changelog": "1. 正式开源至 GitHub 并提供 Releases 直链下载\n2. 接入 npm 更新检查机制（npmmirror 主 + npmjs 备，支持多网盘提取码自动复制与直链校验）\n3. 精简审核期间节点 VPN 提示文案，校准条款表单与付款中心引导页",
+    "sha256": "0b0720b22e4bc3dbf57daaf6064b5fb58db1dc52bd8f6af7ec8907e947bb5c7d",
+    "downloads": [
+      {
+        "type": "direct",
+        "label": "GitHub Releases 直链 (v1.5.1.zip)",
+        "url": "https://github.com/fjjzy/google-region-switcher/releases/download/v1.5.1/google-region-switcher-v1.5.1.zip",
+        "note": "解压后加载到 chrome://extensions",
+        "sha256": "0b0720b22e4bc3dbf57daaf6064b5fb58db1dc52bd8f6af7ec8907e947bb5c7d"
+      },
+      {
+        "type": "page",
+        "label": "GitHub 发布页与更新说明",
+        "url": "https://github.com/fjjzy/google-region-switcher/releases/tag/v1.5.1"
+      }
+    ],
+    "extra": {
+      "repo": "https://github.com/fjjzy/google-region-switcher"
+    }
+  }
+}

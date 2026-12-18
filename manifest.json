@@ -1,0 +1,79 @@
+{
+  "manifest_version": 3,
+  "name": "Google 全区切换助手 (Antigravity Ready)",
+  "short_name": "Google地区切换",
+  "version": "1.5.1",
+  "description": "一键体检并自动切换 Google 付款资料、Play 商店、条款关联地区、个人信息地址及 Google One 币种，助你快速适配 Antigravity。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "打开 Google 全区切换助手",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  },
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "sidePanel",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "https://payments.google.com/*",
+    "https://play.google.com/*",
+    "https://policies.google.com/*",
+    "https://policies.google.cn/*",
+    "https://myaccount.google.com/*",
+    "https://one.google.com/*",
+    "https://myactivity.google.com/*",
+    "https://accounts.google.com/*",
+    "https://ogs.google.com/*",
+    "https://www.google.com/*",
+    "https://ipwho.is/*",
+    "https://ipapi.co/*",
+    "https://api.ip.sb/*",
+    "https://registry.npmmirror.com/*",
+    "https://registry.npmjs.org/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://payments.google.com/*",
+        "https://play.google.com/*",
+        "https://policies.google.com/*",
+        "https://policies.google.cn/*",
+        "https://myaccount.google.com/*",
+        "https://one.google.com/*",
+        "https://myactivity.google.com/*",
+        "https://accounts.google.com/*"
+      ],
+      "js": [
+        "src/content/dom-utils.js",
+        "src/content/handlers/payments.js",
+        "src/content/handlers/play.js",
+        "src/content/handlers/terms.js",
+        "src/content/handlers/personal-info.js",
+        "src/content/handlers/google-one.js",
+        "src/content/handlers/activity.js",
+        "src/content/runner.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": true
+    }
+  ]
+}

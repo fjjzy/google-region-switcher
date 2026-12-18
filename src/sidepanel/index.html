@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
+  <title>Google 地区切换助手</title>
+  <link rel="icon" type="image/svg+xml" href="../../icons/logo.svg" />
+  <link rel="apple-touch-icon" href="../../icons/icon-128.png" />
+  <script src="./theme-init.js"></script>
+  <link rel="stylesheet" href="./tokens.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- 1. 顶部 48px 极简吸顶全局条 -->
+    <header class="topbar">
+      <button
+        id="brandUpdateBtn"
+        class="brand brand-btn"
+        type="button"
+        title="点击检查扩展更新"
+        aria-label="Google 地区切换，点击检查扩展更新"
+      >
+        <img src="../../icons/icon-48.png" alt="" width="24" height="24" class="brand-logo" />
+        <span class="brand-stack">
+          <span class="brand-title">Google 地区切换</span>
+          <span id="appVersionTag" class="version-tag num">v1.5.1</span>
+        </span>
+      </button>
+
+      <div class="topbar-tools">
+        <div class="segmented" role="group" aria-label="执行模式">
+          <button id="modeAutoBtn" class="seg-btn active" type="button" data-mode="auto">全自动</button>
+          <button id="modeConfirmBtn" class="seg-btn" type="button" data-mode="confirm">待确认</button>
+        </div>
+
+        <button
+          id="infoPopoverBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="查看多账号与操作说明"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+        ></button>
+
+        <button
+          id="themeToggleBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="切换深浅色主题"
+        ></button>
+      </div>
+    </header>
+
+    <!-- 2. 作用域控制条（目标账号 + 目标地区，白底 1px 细线分隔） -->
+    <section class="scope-bar" aria-label="目标账号与目标地区">
+      <div class="account-row">
+        <button
+          id="accountTriggerBtn"
+          class="account-trigger"
+          type="button"
+          aria-haspopup="listbox"
+          aria-expanded="false"
+        >
+          <span class="account-trigger-icon" id="accountTriggerIcon"></span>
+          <span class="account-trigger-main">
+            <span class="account-label">目标账号</span>
+            <span class="account-value" id="accountDisplayValue">默认当前账号 (u/0)</span>
+          </span>
+          <span class="account-chevron" id="accountChevronIcon"></span>
+        </button>
+
+        <button
+          id="scanAccountsBtn"
+          class="icon-btn"
+          type="button"
+          aria-label="重新扫描已登录的 Google 账号"
+          title="重新扫描已登录账号"
+        ></button>
+      </div>
+
+      <div class="region-row">
+        <label class="inline-field">
+          <span class="inline-label">目标地区</span>
+          <select id="targetRegionSelect" class="control-select"></select>
+        </label>
+        <label class="inline-field" id="subRegionField">
+          <span id="subRegionLabel" class="inline-label">免税州</span>
+          <select id="targetSubRegionSelect" class="control-select"></select>
+        </label>
+      </div>
+
+      <!-- 仅当选择「自定义地区」时展示，紧凑 2x2 无套娃表单 -->
+      <div id="customRegionPanel" class="custom-region-panel hidden">
+        <label class="inline-field">
+          <span class="inline-label">地区名称（中文）</span>
+          <input id="customNameZh" class="control-input" type="text" placeholder="如：法国 / 爱尔兰" />
+        </label>
+        <label class="inline-field">
+          <span class="inline-label">地区英文名</span>
+          <input id="customNameEn" class="control-input" type="text" placeholder="如：France / Ireland" />
+        </label>
+        <label class="inline-field">
+          <span class="inline-label">子地区 / 州（选填）</span>
+          <input id="customSubRegion" class="control-input" type="text" placeholder="如：Paris / Dublin" />
+        </label>
+        <label class="inline-field">
+          <span class="inline-label">ISO 国家码（选填）</span>
+          <input id="customCountryCode" class="control-input" type="text" maxlength="4" placeholder="如：FR / IE" />
+        </label>
+      </div>
+    </section>
+
+    <!-- 3. Track 1 通栏状态概览带（顶部 2px 信号蓝顶线，零边框零阴影） -->
+    <section class="summary-band" aria-label="任务总览与操作">
+      <div class="summary-metrics">
+        <div class="metric-item">
+          <span class="metric-label">已达标</span>
+          <strong id="metricOk" class="metric-val metric-ok num">0</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">需切换</span>
+          <strong id="metricErr" class="metric-val metric-err num">0</strong>
+        </div>
+        <div class="metric-item">
+          <span class="metric-label">待关注</span>
+          <strong id="metricWarn" class="metric-val metric-warn num">0</strong>
+        </div>
+        <div class="metric-status" id="summaryText">就绪，可先体检再一键切换</div>
+      </div>
+
+      <div class="readiness-strip" id="readinessStrip" aria-live="polite">
+        <span id="readinessBadge" class="badge badge-idle">购买资格待检测</span>
+        <span id="readinessText" class="readiness-text">请先体检「5. 条款关联地区」，非中国即可购买 Google One。</span>
+        <button id="buyGoogleOneBtn" class="text-link readiness-link hidden" type="button">去购买</button>
+      </div>
+
+      <div class="action-bar">
+        <button id="switchAllBtn" class="btn btn-primary" type="button">
+          <span class="btn-svg" id="switchAllIcon"></span>
+          <span>切换全部地区</span>
+        </button>
+        <button id="inspectAllBtn" class="btn btn-secondary" type="button">
+          <span class="btn-svg" id="inspectAllIcon"></span>
+          <span>全项体检</span>
+        </button>
+        <button id="stopBtn" class="btn btn-danger hidden" type="button">
+          <span class="btn-svg" id="stopIcon"></span>
+          <span>停止任务</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 发现新版本提醒条（仅检测到更高版本且未忽略时展示） -->
+    <section id="updateBanner" class="update-band hidden" role="status" aria-live="polite">
+      <div class="pause-head">
+        <span class="update-title-wrap">
+          <span class="pause-svg" id="updateBannerIcon"></span>
+          <span id="updateBannerTitle">发现新版本</span>
+        </span>
+        <div class="inline-links">
+          <button id="openUpdateModalBtn" class="text-link" type="button">查看更新</button>
+          <span id="updateDismissSep" class="sep" aria-hidden="true"></span>
+          <button id="dismissUpdateBtn" class="text-link" type="button">稍后</button>
+        </div>
+      </div>
+      <p id="updateBannerDesc" class="pause-reason"></p>
+    </section>
+
+    <!-- 暂停人工接管条（仅暂停时显示） -->
+    <section id="pauseBanner" class="pause-band hidden" role="status" aria-live="polite">
+      <div class="pause-head">
+        <span class="pause-title-wrap">
+          <span class="pause-svg" id="pauseWarnIcon"></span>
+          <span class="pause-title">任务已暂停，需人工处理</span>
+        </span>
+        <button id="openPausedTabBtn" class="text-link hidden" type="button">切到页面</button>
+      </div>
+      <p id="pauseReasonText" class="pause-reason"></p>
+      <div class="pause-actions">
+        <button id="resumeBtn" class="btn btn-secondary btn-sm" type="button">已完成，继续执行</button>
+        <button id="skipStepBtn" class="text-link" type="button">跳过此步</button>
+        <span class="sep" aria-hidden="true"></span>
+        <button id="stopPausedBtn" class="text-link text-link-danger" type="button">终止</button>
+      </div>
+    </section>
+
+    <!-- 条款提交成功后的节点保持提醒条（仅提交成功后展示） -->
+    <section id="postSubmitBanner" class="success-band hidden" role="status" aria-live="polite">
+      <div class="pause-head">
+        <span class="success-title-wrap">
+          <span class="pause-svg" id="postSubmitIcon"></span>
+          <span class="success-title">条款变更申请已提交 · 节点保持提醒</span>
+        </span>
+        <button id="dismissPostSubmitBtn" class="text-link" type="button">知道了</button>
+      </div>
+      <p id="postSubmitText" class="pause-reason"></p>
+    </section>
+
+    <!-- 4. 白底平铺下划线主 Tab（三职责分流，绝不把所有表单摊在一屏） -->
+    <nav class="tabs" role="tablist" aria-label="功能分区">
+      <button id="tabChecklist" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panelChecklist" type="button">
+        切换清单
+      </button>
+      <button id="tabConfig" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelConfig" type="button">
+        地址与文案
+      </button>
+      <button id="tabLogs" class="tab-btn" role="tab" aria-selected="false" aria-controls="panelLogs" type="button">
+        <span>执行日志</span>
+        <span id="logCountBadge" class="tab-count num">0</span>
+      </button>
+    </nav>
+
+    <!-- 5. 主内容画布 -->
+    <main class="main">
+      <!-- Tab 1: 5+1 项地区细线直铺清单 -->
+      <section id="panelChecklist" class="tab-panel" role="tabpanel" aria-labelledby="tabChecklist">
+        <div id="stepsList" class="checklist"></div>
+      </section>
+
+      <!-- Tab 2: 离线地址 + 申诉文案 + 排障 -->
+      <section id="panelConfig" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabConfig">
+        <div class="form-section">
+          <div class="form-section-head">
+            <h2>离线免税州地址</h2>
+            <div class="inline-links">
+              <button id="regenAddressBtn" class="text-link" type="button">换一个</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button id="copyAddressBtn" class="text-link" type="button">复制地址</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span class="form-label">收件 / 法定姓名</span>
+              <input id="addrName" class="control-input" type="text" autocomplete="name" placeholder="Full Name" />
+            </label>
+            <label class="form-field">
+              <span class="form-label">街道地址 1</span>
+              <input id="addrStreet1" class="control-input" type="text" autocomplete="address-line1" placeholder="Street address" />
+            </label>
+            <label class="form-field">
+              <span class="form-label">公寓 / 套房号（选填）</span>
+              <input id="addrStreet2" class="control-input" type="text" autocomplete="address-line2" placeholder="Apt / Suite" />
+            </label>
+            <div class="form-row-3">
+              <label class="form-field">
+                <span class="form-label">城市</span>
+                <input id="addrCity" class="control-input" type="text" placeholder="City" />
+              </label>
+              <label class="form-field">
+                <span class="form-label">州 / 省</span>
+                <input id="addrState" class="control-input" type="text" placeholder="State" />
+              </label>
+              <label class="form-field">
+                <span class="form-label">邮编</span>
+                <input id="addrPostal" class="control-input num" type="text" inputmode="numeric" placeholder="ZIP" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h2>条款变更申诉文案</h2>
+            <div class="inline-links">
+              <button id="copyAiPromptBtn" class="text-link" type="button">复制 AI 提示词</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button id="regenAppealBtn" class="text-link" type="button">随机换一段</button>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span class="form-label">角色与文案场景（必选「其他原因」，绝不勾 VPN）</span>
+              <select id="appealScenarioSelect" class="control-select"></select>
+            </label>
+            <div class="prompt-preview-box">
+              <button id="togglePromptPreviewBtn" class="text-link prompt-toggle" type="button" aria-expanded="false">
+                查看发给 DeepSeek / Gemini 的完整 Prompt
+              </button>
+              <pre id="aiPromptPreview" class="prompt-pre hidden"></pre>
+            </div>
+            <label class="form-field">
+              <span class="form-label-row">
+                <span class="form-label">申诉正文（可直接粘贴 AI 生成的结果）</span>
+                <span id="appealCounter" class="counter num">0 / 500</span>
+              </span>
+              <textarea
+                id="appealTextarea"
+                class="control-textarea"
+                rows="4"
+                maxlength="500"
+                placeholder="可点击上方「复制 AI 提示词」发给 DeepSeek / Gemini 生成后粘贴至此，不超过 500 字，勿提 VPN"
+              ></textarea>
+            </label>
+            <p id="vpnWarnHint" class="field-error hidden">
+              检测到 VPN 或代理敏感词，极易导致 Google 拒审，建议修改或点击「随机换一段」。
+            </p>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-head">
+            <h2>个人信息地址策略</h2>
+          </div>
+          <div class="radio-group" role="radiogroup" aria-label="个人信息含中国地址处理方式">
+            <label class="radio-item">
+              <input type="radio" name="personalInfoAction" value="clear" checked />
+              <span>直接清空中国地址（推荐）</span>
+            </label>
+            <label class="radio-item">
+              <input type="radio" name="personalInfoAction" value="replace" />
+              <span>替换为上方目标地区地址</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-section form-section-last">
+          <div class="form-section-head">
+            <h2>审核失败排障与直达</h2>
+          </div>
+          <div class="troubleshoot-row">
+            <button id="clearActivityBtn" class="btn btn-secondary" type="button">
+              <span class="btn-svg" id="clearActivityIcon"></span>
+              <span>清理历史活动记录</span>
+            </button>
+            <div class="inline-links">
+              <button id="warmupOnlyBtn" class="text-link" type="button">Google 搜索留痕</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button id="openPayMethodsBtn" class="text-link" type="button">付款方式</button>
+              <span class="sep" aria-hidden="true"></span>
+              <button id="openPlayMethodsBtn" class="text-link" type="button">Play 支付方式</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: 执行日志 -->
+      <section id="panelLogs" class="tab-panel hidden" role="tabpanel" aria-labelledby="tabLogs">
+        <div class="log-toolbar">
+          <span class="log-toolbar-label">最近 120 条运行记录</span>
+          <button id="clearLogsBtn" class="text-link" type="button">清空日志</button>
+        </div>
+        <div id="logsContainer" class="log-list">
+          <div class="empty-state">暂无运行记录</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 零 CLS 浮层 1：多账号选择 Popover（position: fixed，不挤压主画布） -->
+  <div id="popoverBackdrop" class="popover-backdrop hidden" aria-hidden="true"></div>
+  <div
+    id="accountPopover"
+    class="popover hidden"
+    role="dialog"
+    aria-label="选择目标 Google 账号"
+    aria-modal="false"
+  >
+    <div class="popover-head">
+      <span class="popover-title">选择要切换地区的 Google 账号</span>
+      <button id="closeAccountPopoverBtn" class="icon-btn icon-btn-sm" type="button" aria-label="关闭账号列表"></button>
+    </div>
+
+    <div id="accountListContainer" class="account-list" role="listbox" aria-label="已登录账号列表"></div>
+
+    <div class="popover-manual">
+      <div class="popover-manual-title">或手动锁定账号（防改错号）</div>
+      <div class="manual-row">
+        <input
+          id="manualEmailInput"
+          class="control-input"
+          type="email"
+          inputmode="email"
+          placeholder="目标邮箱，如 demo@gmail.com"
+        />
+        <input
+          id="manualIndexInput"
+          class="control-input control-index num"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          max="20"
+          placeholder="u/0"
+          title="账号序号（0 为首个登录账号）"
+        />
+      </div>
+      <div class="manual-actions">
+        <button id="applyManualAccountBtn" class="btn btn-primary btn-sm" type="button">锁定此账号</button>
+        <button id="resetDefaultAccountBtn" class="text-link" type="button">恢复默认会话</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 零 CLS 浮层 2：ⓘ 使用与多账号防误改说明 Popover -->
+  <div
+    id="infoPopover"
+    class="popover popover-info hidden"
+    role="dialog"
+    aria-label="多账号与安全机制说明"
+  >
+    <div class="popover-head">
+      <span class="popover-title">工作机制与安全边界</span>
+      <button id="closeInfoPopoverBtn" class="icon-btn icon-btn-sm" type="button" aria-label="关闭说明"></button>
+    </div>
+    <ul class="info-list">
+      <li><strong>多账号三层防护</strong>：自动扫描已登录账号，全站点 URL 强制绑定 <code>/u/N</code> 与 <code>authuser</code>，执行前再校验右上角实际邮箱；不一致时自动切号，切号失败立刻暂停防改错号。</li>
+      <li><strong>执行模式</strong>：「全自动」自动填表并点击提交；「待确认」自动填完后高亮提交按钮由你核对确认。</li>
+      <li><strong>安全红线</strong>：绝不自动填写真实银行卡，绝不静默删除历史活动记录，遇到 Google 密码验证或 2FA 自动暂停。</li>
+    </ul>
+    <div class="info-popover-foot">
+      <button id="infoCheckUpdateBtn" class="text-link" type="button">检查版本更新</button>
+    </div>
+  </div>
+
+  <!-- 自定义 ConfirmDialog（禁用原生 window.confirm，黄金分割位，Esc/外区关闭与焦点回落） -->
+  <div id="confirmOverlay" class="modal-overlay hidden" role="presentation">
+    <div
+      id="confirmDialog"
+      class="modal-dialog"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirmTitle"
+      aria-describedby="confirmDesc"
+    >
+      <div class="modal-head">
+        <h3 id="confirmTitle" class="modal-title">启动活动记录清理向导</h3>
+        <button id="confirmCloseBtn" class="icon-btn icon-btn-sm" type="button" aria-label="关闭弹窗"></button>
+      </div>
+      <p id="confirmDesc" class="modal-desc">
+        将打开当前锁定账号的 Google「我的活动记录」并定位到「删除 → 所有时间」。清空活动历史不可撤销，最终删除按钮仍需你手动点击确认。
+      </p>
+      <div class="modal-footer">
+        <button id="confirmCancelBtn" class="btn btn-secondary" type="button">取消</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button">前往清理向导</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 条款关联地区变更前置知情同意 + AI 申诉理由一站式确认弹窗（maskClosable=false 防误丢录入） -->
+  <div id="termsPrepOverlay" class="modal-overlay hidden" role="presentation">
+    <div
+      id="termsPrepDialog"
+      class="modal-dialog modal-dialog-wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="termsPrepTitle"
+    >
+      <div class="modal-head">
+        <h3 id="termsPrepTitle" class="modal-title">条款地区变更前置确认</h3>
+        <button id="termsPrepCloseBtn" class="icon-btn icon-btn-sm" type="button" aria-label="关闭前置确认弹窗"></button>
+      </div>
+
+      <!-- 第 1 步：清空活动记录知情清单 -->
+      <div class="prep-section">
+        <div class="prep-step-title">一、活动记录清理知情确认（可选，建议同意以提高通过率）</div>
+        <div class="prep-scope-box">
+          <div><strong class="text-danger">将清空（不可撤销）：</strong>当前账号的 Google 搜索历史、网页与应用活动、YouTube 观看/搜索历史、地图位置记录。</div>
+          <div><strong>不会影响：</strong>Gmail 邮件、Google Drive 文件、相册照片、已有订阅或已购应用。</div>
+        </div>
+        <div class="prep-checklist">
+          <label class="prep-check-item">
+            <input id="prepClearActivityChk" type="checkbox" checked />
+            <span>我已知晓上述范围并同意：先清空当前账号的历史活动记录</span>
+          </label>
+          <label class="prep-check-item">
+            <input id="prepWarmupChk" type="checkbox" checked />
+            <span>清理后自动使用该账号进行 Google 搜索，在目标节点下留痕</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- 第 2 步：AI 提示词复制 + 申诉理由确认/粘贴 -->
+      <div class="prep-section">
+        <div class="prep-step-head">
+          <span class="prep-step-title">二、「其他原因」申诉正文（必填，≤ 500 字）</span>
+          <div class="inline-links">
+            <button id="prepCopyPromptBtn" class="text-link" type="button">复制 AI 提示词</button>
+            <span class="sep" aria-hidden="true"></span>
+            <button id="prepRegenReasonBtn" class="text-link" type="button">随机生成</button>
+          </div>
+        </div>
+        <div class="prep-role-row">
+          <select id="prepScenarioSelect" class="control-select" aria-label="选择申诉角色场景"></select>
+          <span id="prepAppealCounter" class="counter num">0 / 500</span>
+        </div>
+        <textarea
+          id="prepAppealTextarea"
+          class="control-textarea"
+          rows="3"
+          maxlength="500"
+          placeholder="点击「复制 AI 提示词」发给 DeepSeek / Gemini 生成后粘贴至此，或直接点「随机生成」..."
+        ></textarea>
+        <p id="prepVpnWarn" class="field-error hidden">
+          文案包含 VPN/代理 敏感词，极易导致拒审，请修改后再提交！
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="termsPrepSkipBtn" class="btn btn-secondary" type="button">取消</button>
+        <button id="termsPrepStartBtn" class="btn btn-primary" type="button">同意清理并开始申请</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- npm 扩展更新检查与多线路下载弹窗 -->
+  <div id="updateOverlay" class="modal-overlay hidden" role="presentation">
+    <div
+      id="updateDialog"
+      class="modal-dialog modal-dialog-wide"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="updateDialogTitle"
+    >
+      <div class="modal-head">
+        <h3 id="updateDialogTitle" class="modal-title">扩展版本与更新</h3>
+        <button id="updateCloseBtn" class="icon-btn icon-btn-sm" type="button" aria-label="关闭更新弹窗"></button>
+      </div>
+
+      <div class="update-meta-strip">
+        <div class="update-ver-row">
+          <span class="update-ver-label">当前版本</span>
+          <strong id="updateCurrentVer" class="num">v1.5.0</strong>
+          <span class="sep" aria-hidden="true"></span>
+          <span class="update-ver-label">最新版本</span>
+          <strong id="updateLatestVer" class="num">检查中…</strong>
+          <span id="updateStatusBadge" class="badge badge-idle">待检查</span>
+        </div>
+        <div class="update-sub-row">
+          <span id="updateSourceText" class="update-source">源：npmmirror / npmjs</span>
+          <button id="recheckUpdateBtn" class="text-link" type="button">重新检查</button>
+        </div>
+      </div>
+
+      <p id="updateErrorText" class="field-error hidden"></p>
+
+      <div id="updateChangelogSection" class="prep-section hidden">
+        <div class="prep-step-title">更新内容</div>
+        <pre id="updateChangelogPre" class="prompt-pre"></pre>
+      </div>
+
+      <div id="updateDownloadsSection" class="prep-section">
+        <div class="prep-step-title">获取新版安装包</div>
+        <div id="updateDownloadsList" class="update-downloads-list"></div>
+        <div id="updateShaRow" class="update-sha-row hidden">
+          <span class="update-sha-label">SHA-256</span>
+          <code id="updateShaValue" class="update-sha-val num"></code>
+          <button id="copyUpdateShaBtn" class="text-link" type="button">复制</button>
+        </div>
+        <p class="update-upgrade-tip">
+          升级步骤：下载新版 zip 解压覆盖原扩展文件夹后，打开 <code>chrome://extensions</code> 点击本扩展「刷新」即可。
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="updateCloseFooterBtn" class="btn btn-secondary" type="button">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻量 Toast 提示条（脱离文档流零 CLS，含可选快捷动作按钮） -->
+  <div id="toastHost" class="toast-host hidden" role="status" aria-live="polite">
+    <span id="toastText" class="toast-text"></span>
+    <button id="toastActionBtn" class="toast-action hidden" type="button"></button>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
