@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DIST_DIR="$ROOT_DIR/dist"
-PKG_NAME="google-region-switcher-v1.5.2.zip"
+PKG_NAME="google-region-switcher-v1.5.3.zip"
 
 echo "==> 1. 运行自动化测试与语法校验..."
 node --test "$ROOT_DIR"/tests/*.test.mjs

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.3 - 2026-12-18
+
+- **修复点击「TG 交流群 @ichikitop」及外部下载/GitHub 按钮无响应的问题**：
+  - 将 TG 群与 GitHub 入口改为原生 `<a target="_blank" rel="noopener noreferrer">` 锚点，并在侧边栏内直调 `chrome.tabs.create` + `window.open` 双重兜底，彻底不再依赖后台 Service Worker 消息中转，确保任何时候点击都秒开新标签页。
+
 ## 1.5.2 - 2026-12-18
 
 - **新增 Telegram 交流群入口（`@ichikitop`）**：

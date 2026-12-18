@@ -1,6 +1,6 @@
 {
   "name": "@fjjzy/google-region-switcher-update",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "Update metadata for google-region-switcher (metadata only, no binary).",
   "license": "MIT",
   "publishConfig": {
@@ -8,24 +8,24 @@
   },
   "appUpdate": {
     "schemaVersion": 1,
-    "versionCode": 10502,
+    "versionCode": 10503,
     "minOsVersion": 0,
     "force": false,
-    "publishedAt": "2026-12-18T07:34:00.000Z",
-    "changelog": "1. 新增 Telegram 交流群入口（@ichikitop，支持通过更新元数据远程调整群链接）\n2. 底部新增检查更新与 GitHub 直达栏，不占首屏空间",
-    "sha256": "5af676203ac541f827573076141295b740d51084d8771935e1804ac6dc05c025",
+    "publishedAt": "2026-12-18T07:40:40.000Z",
+    "changelog": "1. 修复点击「TG 交流群 @ichikitop」及外部下载/GitHub 链接无响应的问题（改为原生锚点并直调 chrome.tabs.create + window.open 双保险）",
+    "sha256": "fa213a6a04be89f4ee3058aafbd2d40303a22dd1dbaf112846bc9e79043c6793",
     "downloads": [
       {
         "type": "direct",
-        "label": "GitHub Releases 直链 (v1.5.2.zip)",
-        "url": "https://github.com/fjjzy/google-region-switcher/releases/download/v1.5.2/google-region-switcher-v1.5.2.zip",
+        "label": "GitHub Releases 直链 (v1.5.3.zip)",
+        "url": "https://github.com/fjjzy/google-region-switcher/releases/download/v1.5.3/google-region-switcher-v1.5.3.zip",
         "note": "解压后覆盖加载到 chrome://extensions",
-        "sha256": "5af676203ac541f827573076141295b740d51084d8771935e1804ac6dc05c025"
+        "sha256": "fa213a6a04be89f4ee3058aafbd2d40303a22dd1dbaf112846bc9e79043c6793"
       },
       {
         "type": "page",
         "label": "GitHub 发布页与更新说明",
-        "url": "https://github.com/fjjzy/google-region-switcher/releases/tag/v1.5.2"
+        "url": "https://github.com/fjjzy/google-region-switcher/releases/tag/v1.5.3"
       }
     ],
     "extra": {

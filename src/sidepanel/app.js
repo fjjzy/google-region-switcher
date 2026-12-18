@@ -25,8 +25,29 @@ import { ICONS } from './icons.js';
 const $ = (id) => document.getElementById(id);
 const IS_EXTENSION = typeof chrome !== 'undefined' && Boolean(chrome.runtime?.sendMessage);
 const CURRENT_VERSION =
-  IS_EXTENSION && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '1.5.2';
+  IS_EXTENSION && chrome.runtime?.getManifest ? chrome.runtime.getManifest().version : '1.5.3';
 const GITHUB_REPO_URL = 'https://github.com/fjjzy/google-region-switcher';
+
+/**
+ * 可靠打开外部链接（直调 Side Panel 侧 chrome.tabs.create，失败自动降级 window.open，不依赖 Service Worker 存活）
+ */
+async function openExternalUrl(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!/^https?:\/\//i.test(url)) return;
+  if (typeof chrome !== 'undefined' && chrome.tabs?.create) {
+    try {
+      await chrome.tabs.create({ url, active: true });
+      return;
+    } catch {
+      // 降级到 window.open
+    }
+  }
+  try {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  } catch {
+    // ignore
+  }
+}
 
 const STATUS_META = {
   [STEP_STATUS.IDLE]: { label: '待检测', cls: 'badge-idle' },
@@ -725,6 +746,13 @@ function renderUpdateUi(state) {
   const hasUpdate = Boolean(upd.hasUpdate && upd.latestVersion);
   const dismissed = Boolean(!upd.force && upd.dismissedVersion && upd.dismissedVersion === upd.latestVersion);
 
+  // 同步全部 TG 交流群链接（支持通过 npm appUpdate.extra.tgUrl 远程覆盖）
+  const tgUrl = resolveTelegramGroupUrl(upd);
+  for (const id of ['footerTgBtn', 'infoTgBtn', 'updateTgBtn']) {
+    const el = $(id);
+    if (el && el.tagName === 'A') el.href = tgUrl;
+  }
+
   // 1. 顶栏版本按钮状态
   const verBtn = $('appVersionTag');
   if (verBtn) {
@@ -844,7 +872,7 @@ function renderUpdateUi(state) {
             showToast(`提取码：${item.code}，正在打开 ${item.label}...`);
           }
         }
-        sendBg({ type: 'GRS_OPEN_EXTERNAL_URL', url: item.url });
+        openExternalUrl(item.url);
       };
       dlList.appendChild(btn);
     }
@@ -998,19 +1026,21 @@ async function triggerUpdateCheck(force = false) {
 }
 
 function bindEvents() {
-  // 顶栏工具、社区交流群与版本更新检查
-  const openTgGroup = () => {
-    const tgUrl = resolveTelegramGroupUrl(currentState?.update);
-    sendBg({ type: 'GRS_OPEN_EXTERNAL_URL', url: tgUrl });
+  // 顶栏工具、社区交流群与版本更新检查（原生 <a target="_blank"> + chrome.tabs.create 双保险）
+  const handleExternalLinkClick = (e, urlGetter) => {
+    e.preventDefault();
+    openExternalUrl(typeof urlGetter === 'function' ? urlGetter() : urlGetter);
   };
-  $('footerTgBtn').onclick = openTgGroup;
-  $('infoTgBtn').onclick = () => {
+  $('footerTgBtn').onclick = (e) =>
+    handleExternalLinkClick(e, () => resolveTelegramGroupUrl(currentState?.update));
+  $('infoTgBtn').onclick = (e) => {
     closeOverlays(false);
-    openTgGroup();
+    handleExternalLinkClick(e, () => resolveTelegramGroupUrl(currentState?.update));
   };
-  $('updateTgBtn').onclick = openTgGroup;
+  $('updateTgBtn').onclick = (e) =>
+    handleExternalLinkClick(e, () => resolveTelegramGroupUrl(currentState?.update));
   $('footerCheckUpdateBtn').onclick = () => openUpdateDialog($('footerCheckUpdateBtn'), { triggerCheck: true });
-  $('footerGithubBtn').onclick = () => sendBg({ type: 'GRS_OPEN_EXTERNAL_URL', url: GITHUB_REPO_URL });
+  $('footerGithubBtn').onclick = (e) => handleExternalLinkClick(e, GITHUB_REPO_URL);
   $('brandUpdateBtn').onclick = () => openUpdateDialog($('brandUpdateBtn'), { triggerCheck: true });
   $('openUpdateModalBtn').onclick = () => openUpdateDialog($('openUpdateModalBtn'), { triggerCheck: false });
   $('infoCheckUpdateBtn').onclick = () => openUpdateDialog($('infoPopoverBtn'), { triggerCheck: true });

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Google 全区切换助手 (Antigravity Ready)",
   "short_name": "Google地区切换",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "description": "一键体检并自动切换 Google 付款资料、Play 商店、条款关联地区、个人信息地址及 Google One 币种，助你快速适配 Antigravity。",
   "icons": {
     "16": "icons/icon-16.png",

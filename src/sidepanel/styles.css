@@ -687,6 +687,7 @@
   color: var(--accent);
   font-size: var(--fs-small);
   font-weight: var(--fw-medium);
+  text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 4px;
